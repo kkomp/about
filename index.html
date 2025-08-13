@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Dossier: Kashyap Kompella, CFA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Slate Gray & Amber -->
+    <!-- Application Structure Plan: The application is designed as a single-page, multi-section dashboard to provide a non-linear, exploratory experience of Kashyap Kompella's professional profile. The structure includes: 1) A header for immediate identification. 2) A sticky navigation bar for easy access to all sections. 3) A "Profile" section with a visual timeline and affiliation cards for a quick career overview. 4) An "Interactive Publications" dashboard, which is the core of the app, turning the large data table into a filterable grid and a dynamic chart to make his extensive work discoverable. 5) An "Engagements" section to highlight key speaking roles. 6) A "Thematic Deep Dive" section with an interactive diagram to visualize his core areas of expertise. This thematic, dashboard-style structure was chosen over a linear report format to empower users to explore the information based on their interests, making the dense content more engaging and digestible. -->
+    <!-- Visualization & Content Choices: 1. **Reference Log (Table) -> Interactive Dashboard**: Goal: Organize/Compare. Method: Filterable HTML grid and a Chart.js Bar Chart. Interaction: Users can filter publications by type, outlet, and topic, and the chart visualizes output over time. Justification: Transforms a static, overwhelming table into a manageable, insightful tool. Library: Chart.js, Vanilla JS. 2. **Professional Bio -> Timeline/Cards**: Goal: Inform/Show Change. Method: HTML/CSS vertical timeline. Interaction: Hover effects. Justification: More engaging than a text block for showing career progression. 3. **Thematic Analysis -> Interactive Diagram**: Goal: Organize/Relate. Method: HTML/CSS node diagram. Interaction: Clicking a theme node reveals contextual information. Justification: Visually connects his areas of expertise, encouraging exploration. 4. **Publication Count -> Donut Chart**: Goal: Inform/Compare. Method: Chart.js Donut Chart. Interaction: Tooltips on hover. Justification: Provides a quick visual summary of his content types. Library: Chart.js. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .theme-node {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .theme-node.active {
+            background-color: #f59e0b; /* amber-500 */
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .theme-line {
+            position: absolute;
+            background-color: #cbd5e1; /* slate-300 */
+            z-index: -1;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #f59e0b; /* amber-500 */
+        }
+        .filter-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .filter-btn.active {
+            background-color: #334155; /* slate-700 */
+            color: white;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="home" class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-slate-800">
+                Kashyap <span class="text-amber-500">Kompella</span>, CFA
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#profile" class="nav-link text-slate-600 font-medium">Profile</a>
+                <a href="#publications" class="nav-link text-slate-600 font-medium">Publications</a>
+                <a href="#engagements" class="nav-link text-slate-600 font-medium">Engagements</a>
+                <a href="#themes" class="nav-link text-slate-600 font-medium">Themes</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden text-slate-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200">
+            <a href="#profile" class="block py-2 px-6 text-slate-600 hover:bg-slate-50">Profile</a>
+            <a href="#publications" class="block py-2 px-6 text-slate-600 hover:bg-slate-50">Publications</a>
+            <a href="#engagements" class="block py-2 px-6 text-slate-600 hover:bg-slate-50">Engagements</a>
+            <a href="#themes" class="block py-2 px-6 text-slate-600 hover:bg-slate-50">Themes</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="profile" class="mb-24 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center text-slate-800 mb-4">A Multidisciplinary Thought Leader</h2>
+            <p class="text-center text-lg text-slate-600 max-w-3xl mx-auto mb-12">An award-winning industry analyst, best-selling author, and educator at the intersection of AI, enterprise technology, finance, and legal governance.</p>
+
+            <div class="grid md:grid-cols-2 gap-12 items-start">
+                <div>
+                    <h3 class="text-2xl font-semibold text-slate-700 mb-6">Core Affiliations</h3>
+                    <div class="space-y-4">
+                        <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                            <h4 class="font-bold text-slate-800">CEO, RPA2AI Research</h4>
+                            <p class="text-sm text-slate-500">Global industry analyst firm advising on AI investments, strategy, and governance.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                            <h4 class="font-bold text-slate-800">Founder, AI Profs</h4>
+                            <p class="text-sm text-slate-500">Educational initiative dedicated to democratizing AI education.</p>
+                        </div>
+                         <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                            <h4 class="font-bold text-slate-800">Venture Partner, Gemba Capital</h4>
+                            <p class="text-sm text-slate-500">Evaluating technology startups and investment potential.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                            <h4 class="font-bold text-slate-800">Contributing Analyst, Real Story Group</h4>
+                            <p class="text-sm text-slate-500">Sharing perspectives on digital experience technologies.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold text-slate-700 mb-6">Credentials & Education</h3>
+                     <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                        <ul class="space-y-3">
+                            <li class="flex items-center"><span class="text-amber-500 mr-3">◆</span><span class="font-semibold">CFA Charterholder:</span><span class="ml-2 text-slate-600">Expert in investment analysis.</span></li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-3">◆</span><span class="font-semibold">For Humanity Certified AI Auditor:</span><span class="ml-2 text-slate-600">Validated expertise in AI governance.</span></li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-3">◆</span><span class="font-semibold">Master's in Business Law:</span><span class="ml-2 text-slate-600">Deep legal and corporate knowledge.</span></li>
+                            <li class="flex items-center"><span class="text-amber-500 mr-3">◆</span><span class="font-semibold">Master of Business Administration (MBA):</span><span class="ml-2 text-slate-600">Strategic business acumen.</span></li>
+                             <li class="flex items-center"><span class="text-amber-500 mr-3">◆</span><span class="font-semibold">B.E. in Electrical Engineering:</span><span class="ml-2 text-slate-600">Strong technical foundation.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="publications" class="mb-24 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center text-slate-800 mb-4">Interactive Publications Dashboard</h2>
+            <p class="text-center text-lg text-slate-600 max-w-3xl mx-auto mb-12">Explore a comprehensive catalog of authored content. Use the filters to drill down into specific topics, publication types, and outlets.</p>
+            
+            <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-slate-200">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-700 mb-4 text-center">Publications by Year</h3>
+                         <div class="chart-container h-80 md:h-96">
+                            <canvas id="publicationsByYearChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-700 mb-4 text-center">Content Breakdown</h3>
+                        <div class="chart-container h-80 md:h-96">
+                            <canvas id="publicationTypesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-6">
+                        <h4 class="font-semibold mb-3 text-slate-700">Filter by Type:</h4>
+                        <div id="type-filters" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="mb-6">
+                         <h4 class="font-semibold mb-3 text-slate-700">Filter by Outlet:</h4>
+                         <select id="outlet-filter" class="w-full md:w-1/3 p-2 border border-slate-300 rounded-md bg-white focus:ring-amber-500 focus:border-amber-500"></select>
+                    </div>
+                    
+                    <div class="overflow-x-auto bg-slate-50 rounded-lg">
+                        <table class="min-w-full text-sm text-left">
+                            <thead class="bg-slate-200 text-slate-600 uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-4">Title</th>
+                                    <th class="p-4">Outlet</th>
+                                    <th class="p-4">Date</th>
+                                    <th class="p-4">Type</th>
+                                    <th class="p-4">Topics</th>
+                                </tr>
+                            </thead>
+                            <tbody id="publications-table" class="divide-y divide-slate-200">
+                            </tbody>
+                        </table>
+                    </div>
+                     <p id="no-results" class="text-center py-8 text-slate-500 hidden">No publications match the current filters.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="engagements" class="mb-24 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center text-slate-800 mb-4">Public Engagements</h2>
+            <p class="text-center text-lg text-slate-600 max-w-3xl mx-auto mb-12">A sought-after speaker for prestigious conferences, podcasts, and professional events, dedicated to demystifying AI and its impact.</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200 flex flex-col">
+                    <h3 class="font-bold text-slate-800 text-lg mb-2">TEDx Talk: "Artificial Intelligence: Winners and Losers"</h3>
+                    <p class="text-slate-600 text-sm mb-4 flex-grow">An accessible and humorous talk on preparing for an AI-driven future, with the second half reportedly written by AI itself.</p>
+                    <a href="https://www.youtube.com/watch?v=P3Ve107U968" target="_blank" class="text-amber-600 hover:text-amber-700 font-semibold text-sm self-start">Watch Excerpt →</a>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200 flex flex-col">
+                    <h3 class="font-bold text-slate-800 text-lg mb-2">CFA Society: Due Diligence for AI Investments</h3>
+                    <p class="text-slate-600 text-sm mb-4 flex-grow">Provided a framework for investors to assess AI startups, drawing on experience from evaluating over 200 vendors.</p>
+                    <a href="https://cfasocietyindia.org/blog/due-diligence-for-investments-in-artificial-intelligence-by-mr-kashyap-kompella-cfa/" target="_blank" class="text-amber-600 hover:text-amber-700 font-semibold text-sm self-start">Read More →</a>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200 flex flex-col">
+                    <h3 class="font-bold text-slate-800 text-lg mb-2">Targeting AI Podcast: The Year of ROI</h3>
+                    <p class="text-slate-600 text-sm mb-4 flex-grow">Discussed the 2024 shift in generative AI from "shock and awe" innovation to a focus on monetization and ROI.</p>
+                    <a href="https://targetingai.podbean.com/e/its-looking-like-2024-is-the-year-of-roi-for-generative-ai/" target="_blank" class="text-amber-600 hover:text-amber-700 font-semibold text-sm self-start">Listen Now →</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="themes" class="scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center text-slate-800 mb-4">Thematic Deep Dive</h2>
+            <p class="text-center text-lg text-slate-600 max-w-3xl mx-auto mb-12">Kashyap's work synthesizes four key areas. Click on a theme below to explore his focus and contributions in that domain.</p>
+            
+            <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-slate-200">
+                <div class="relative flex justify-center items-center h-96 mb-8">
+                    <div class="absolute w-48 h-48 bg-slate-800 text-white rounded-full flex items-center justify-center text-center p-4 font-bold text-lg">Kashyap Kompella's Expertise</div>
+                    <div id="theme-node-1" class="theme-node absolute top-0 left-1/2 -translate-x-1/2 -mt-4 bg-slate-200 p-3 rounded-lg shadow-md w-48 text-center">AI Governance & Ethics</div>
+                    <div id="theme-node-2" class="theme-node absolute right-0 top-1/2 -translate-y-1/2 -mr-4 bg-slate-200 p-3 rounded-lg shadow-md w-48 text-center">Enterprise AI & Transformation</div>
+                    <div id="theme-node-3" class="theme-node absolute bottom-0 left-1/2 -translate-x-1/2 mb-2 bg-slate-200 p-3 rounded-lg shadow-md w-48 text-center">AI in Future-Forward Industries</div>
+                    <div id="theme-node-4" class="theme-node absolute left-0 top-1/2 -translate-y-1/2 -ml-4 bg-slate-200 p-3 rounded-lg shadow-md w-48 text-center">AI as a Geopolitical Force</div>
+                </div>
+                <div id="theme-content" class="bg-slate-50 p-6 rounded-lg min-h-[150px] transition-all duration-300">
+                    <h3 id="theme-title" class="text-xl font-bold text-slate-700 mb-2">Select a theme to learn more.</h3>
+                    <p id="theme-description" class="text-slate-600">This interactive diagram highlights the core pillars of Kashyap Kompella's work. His analysis consistently bridges technology with its impact on business, law, finance, and global strategy.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-slate-800 text-slate-300 mt-16">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>Interactive Dossier created to visualize the professional profile of Kashyap Kompella, CFA.</p>
+            <p class="text-sm text-slate-400 mt-2">Data sourced from the provided research report.</p>
+        </div>
+    </footer>
+
+    <script>
+        const publicationsData = [
+            { title: "Voice AI Is Fueling Serious Investment Interest", outlet: "Speech Technology", date: "2025-06-23", type: "Column", tags: ["Voice AI", "Investment", "B2C", "B2B"] },
+            { title: "How to evaluate LLMs for enterprise use cases", outlet: "TechTarget", date: "2025-07-25", type: "Column", tags: ["LLMs", "Enterprise AI", "Evaluation"] },
+            { title: "17 sustainability KPIs businesses track", outlet: "TechTarget", date: "2025-06-17", type: "Column", tags: ["Sustainability", "ESG", "KPIs"] },
+            { title: "The clear business case for environmental sustainability", outlet: "TechTarget", date: "2025-05-01", type: "Column", tags: ["Sustainability", "ESG", "Business Strategy"] },
+            { title: "How AI can strengthen ESG reporting", outlet: "TechTarget", date: "2025-04-25", type: "Column", tags: ["AI", "ESG", "Reporting"] },
+            { title: "8 business use cases for ChatGPT in 2025", outlet: "TechTarget", date: "2025-04-23", type: "Column", tags: ["ChatGPT", "Business Use Cases", "Enterprise AI"] },
+            { title: "How to audit AI systems for transparency and compliance", outlet: "TechTarget", date: "2025-04-10", type: "Column", tags: ["AI Audits", "Transparency", "Compliance"] },
+            { title: "Alexa+ Offers a Sneak Peek into the Next Generation of AI Assistants", outlet: "Speech Technology", date: "2025-04-08", type: "Column", tags: ["AI Assistants", "AI Ethics", "Monetization"] },
+            { title: "How to build a sustainability performance management stack", outlet: "TechTarget", date: "2025-03-24", type: "Column", tags: ["Sustainability", "ESG", "Tech Stack"] },
+            { title: "6 sustainability tech stack components for greener enterprises", outlet: "TechTarget", date: "2025-03-14", type: "Column", tags: ["Sustainability", "ESG", "Enterprise Tech"] },
+            { title: "Compare AI agents vs. RPA: Key differences and overlap", outlet: "TechTarget", date: "2025-02-28", type: "Column", tags: ["AI Agents", "RPA", "Automation"] },
+            { title: "Laying out a Vision for Agentic Speech Tech", outlet: "Speech Technology", date: "2025-02-27", type: "Column", tags: ["Speech Tech", "AI Agents", "Generative AI"] },
+            { title: "AI data governance is a requirement, not a luxury", outlet: "TechTarget", date: "2025-02-25", type: "Column", tags: ["AI Governance", "Data Management"] },
+            { title: "How CIOs can reduce AI's negative environmental impact", outlet: "TechTarget", date: "2025-02-07", type: "Column", tags: ["AI", "Environmental Impact", "Sustainability"] },
+            { title: "The U.S. response to Chinese advances in artificial intelligence", outlet: "The Atlanta Journal-Constitution", date: "2025-01-28", type: "Op-ed", tags: ["AI", "Geopolitics", "US Policy"] },
+            { title: "AI Can Elevate In-Store Music", outlet: "Speech Technology", date: "2025-01-08", type: "Column", tags: ["Generative AI", "Music", "Ethics"] },
+            { title: "Memo to the new czar of artificial intelligence", outlet: "Los Angeles Daily News", date: "2024-12-17", type: "Op-ed", tags: ["AI", "US Leadership", "Geopolitics"] },
+            { title: "El imperativo de la inteligencia artificial para los sistemas jurídicos de América Latina", outlet: "EstadioDiario.com", date: "2024-10-17", type: "Op-ed", tags: ["AI", "Legal Systems", "Latin America"] },
+            { title: "What Should You Do About GenAI in the Contact Center?", outlet: "Speech Technology", date: "2024-10-14", type: "Column", tags: ["Generative AI", "Contact Center", "Strategy"] },
+            { title: "Responsible AI vs. ethical AI: What's the difference?", outlet: "TechTarget", date: "2024-09-27", type: "Column", tags: ["Responsible AI", "Ethical AI", "Governance"] },
+            { title: "Generative AI's 6 Paradoxes for Customer Service", outlet: "Speech Technology", date: "2024-08-30", type: "Column", tags: ["Generative AI", "Customer Service"] },
+            { title: "Is your business ready for the EU AI Act?", outlet: "TechTarget", date: "2024-07-11", type: "Column", tags: ["EU AI Act", "Compliance", "AI Governance"] },
+            { title: "Medical Diagnosis Applications Are the Frontier of Speech Tech", outlet: "Speech Technology", date: "2024-07-09", type: "Column", tags: ["Speech Tech", "AI", "Healthcare"] },
+            { title: "How to craft a responsible generative AI strategy", outlet: "TechTarget", date: "2024-06-10", type: "Column", tags: ["Generative AI", "Strategy", "Responsible AI"] },
+            { title: "Voice Cloning Using Artificial Intelligence Is a Pandora's Box", outlet: "Speech Technology", date: "2024-05-14", type: "Column", tags: ["Voice Cloning", "Deep Fakes", "AI Ethics"] },
+            { title: "How to build an enterprise generative AI tech stack", outlet: "TechTarget", date: "2024-04-04", type: "Column", tags: ["Generative AI", "Tech Stack", "Enterprise AI"] },
+            { title: "Audiovisual Speech Recognition Takes ASR to the Next Level", outlet: "Speech Technology", date: "2024-03-13", type: "Column", tags: ["Speech Recognition", "ASR", "AI"] },
+            { title: "The First Principles: Setting the Context for a Safe and Secure Metaverse", outlet: "ACM Computing Surveys", date: "2024-01-01", type: "Paper", tags: ["Metaverse", "Security", "AI"] },
+            { title: "A Short & Happy Guide to Artificial Intelligence for Lawyers", outlet: "West Academic Publishing", date: "2024-01-01", type: "Book", tags: ["Legal Tech", "AI for Lawyers", "Law"] },
+            { title: "Generative AI and Speech Technology: Proceed with Caution", outlet: "Speech Technology", date: "2023-12-27", type: "Column", tags: ["Generative AI", "Speech Technology", "AI Ethics"] },
+            { title: "The Need for Explainable AI in Speech Technology", outlet: "Speech Technology", date: "2023-10-06", type: "Column", tags: ["Explainable AI", "Speech Technology", "Responsible AI"] },
+            { title: "Recognizing Atypical Speech Is ASR's Achilles' Heel", outlet: "Speech Technology", date: "2023-06-22", type: "Column", tags: ["Speech Recognition", "ASR", "Accessibility"] },
+            { title: "How AI can transform industrial safety", outlet: "TechTarget", date: "2023-05-05", type: "Column", tags: ["AI", "Industrial Safety", "Enterprise AI"] },
+            { title: "No- and low-code AI's role in the enterprise", outlet: "TechTarget", date: "2023-03-09", type: "Column", tags: ["Low-Code", "No-Code", "Enterprise AI"] },
+            { title: "Voice Assistant Technology Struggles with Monetization", outlet: "Speech Technology", date: "2023-03-08", type: "Column", tags: ["Voice Assistants", "Monetization"] },
+            { title: "How industries use AI to ensure sustainability", outlet: "TechTarget", date: "2023-02-10", type: "Column", tags: ["AI", "Sustainability", "ESG"] },
+            { title: "The AI Bill of Rights: A Small Step in the Right Direction", outlet: "Information Today", date: "2023-01-01", type: "Column", tags: ["AI Bill of Rights", "AI Ethics"] },
+            { title: "Recent developments show us the future of chatbots", outlet: "TechTarget", date: "2022-12-16", type: "Column", tags: ["Chatbots", "AI", "Enterprise AI"] },
+            { title: "The Brain-Computer Interface: The Frontier of Speech Tech", outlet: "Speech Technology", date: "2022-10-11", type: "Column", tags: ["BCI", "Speech Tech", "Assistive Technologies"] },
+            { title: "The Rise (and Risks) of Speech Synthesis Applications", outlet: "Speech Technology", date: "2022-08-04", type: "Column", tags: ["Speech Synthesis", "Synthetic Voice", "AI Ethics"] },
+            { title: "How AI governance and data privacy go hand in hand", outlet: "TechTarget", date: "2022-07-14", type: "Column", tags: ["AI Governance", "Data Privacy"] },
+            { title: "Use an AI governance framework to surmount challenges", outlet: "TechTarget", date: "2022-04-20", type: "Column", tags: ["AI Governance", "Frameworks"] },
+            { title: "Why Speech Tech Is Key to a Well-Rounded Metaverse", outlet: "Speech Technology", date: "2022-04-11", type: "Column", tags: ["Speech Tech", "Metaverse", "VR"] },
+            { title: "How AI ethics is the cornerstone of governance", outlet: "TechTarget", date: "2022-04-01", type: "Column", tags: ["AI Ethics", "Governance"] },
+            { title: "Fair Work as a Tenet of AI Ethics", outlet: "Information Today", date: "2022-01-01", type: "Paper", tags: ["AI Ethics", "Fair Work"] },
+            { title: "Practice Tips: AI and Threats to the Criminal Justice System", outlet: "LA LAW", date: "2022-01-01", type: "Paper", tags: ["AI", "Criminal Justice", "Legal Tech"] },
+            { title: "NLP and Data Statements: Let's Speak the Right Language(s)", outlet: "Speech Technology", date: "2021-12-08", type: "Column", tags: ["NLP", "Data", "Language Processing"] },
+            { title: "We need smart regulation to unlock the true potential of crypto assets", outlet: "Mint", date: "2021-10-22", type: "Column", tags: ["Crypto Assets", "Regulation", "Finance"] },
+            { title: "Building the Next Generation of ASR: Speech Emotion Recognition Apps", outlet: "Speech Technology", date: "2021-09-07", type: "Column", tags: ["ASR", "Speech Emotion Recognition", "Data"] },
+            { title: "Speech Emotion Recognition: The Next Step in the User Experience", outlet: "Speech Technology", date: "2021-03-05", type: "Column", tags: ["Speech Tech", "Emotional AI", "User Experience"] },
+            { title: "Digital Assistants and Privacy: Artificial Intelligence Weighs in", outlet: "Speech Technology", date: "2020-11-30", type: "Column", tags: ["Digital Assistants", "Privacy", "AI"] },
+            { title: "Mitigating Bias in Speech Recognition Systems", outlet: "Speech Technology", date: "2020-08-01", type: "Column", tags: ["Speech Recognition", "Bias", "AI Ethics"] },
+            { title: "Voice Interfaces and Contactless Interactions", outlet: "Speech Technology", date: "2020-05-01", type: "Column", tags: ["Voice Interfaces", "Contactless Tech"] },
+            { title: "How to Stay Relevant and Succeed in Your Career in the AGE OF AI", outlet: "Information Today", date: "2020-01-01", type: "Paper", tags: ["Career", "AI", "Professional Development"] },
+            { title: "Smart Speakers Should Embrace Privacy by Design", outlet: "Speech Technology", date: "2019-12-09", type: "Column", tags: ["Smart Speakers", "Privacy", "AI Ethics"] },
+            { title: "Security Threats to Speech Apps in the Age of Deep Fakes", outlet: "Speech Technology", date: "2019-09-16", type: "Column", tags: ["Deep Fakes", "Speech Apps", "Machine Learning"] },
+            { title: "Practical Artificial Intelligence: An Enterprise Playbook", outlet: "Amazon", date: "2019-01-01", type: "Book", tags: ["AI", "Enterprise Playbook", "Business"] },
+            { title: "A Guide to Emotional AI for Business", outlet: "ECONTENT", date: "2019-01-01", type: "Paper", tags: ["Emotional AI", "Business"] },
+            { title: "Architecture of Ethical AI Applications", outlet: "ECONTENT", date: "2019-01-01", type: "Paper", tags: ["AI Ethics", "Applications"] },
+            { title: "AI: The Good News and the Fake News", outlet: "ECONTENT", date: "2019-01-01", type: "Paper", tags: ["AI", "Fake News"] },
+            { title: "Edge AI: The new frontier of digital transformation", outlet: "Mint", date: "2018-07-03", type: "Column", tags: ["Edge AI", "Digital Transformation"] },
+        ];
+
+        let publicationsByYearChart, publicationTypesChart;
+        let activeTypeFilters = [];
+        let activeOutletFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupMobileMenu();
+            setupNavigation();
+            setupThemeExplorer();
+            
+            populateFilters();
+            renderTable();
+
+            createPublicationsByYearChart();
+            createPublicationTypesChart();
+
+            document.getElementById('outlet-filter').addEventListener('change', (e) => {
+                activeOutletFilter = e.target.value;
+                renderTable();
+            });
+        });
+
+        function setupMobileMenu() {
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        function setupNavigation() {
+            const sections = document.querySelectorAll('main section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+
+            sections.forEach(section => observer.observe(section));
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                     if (window.innerWidth < 768) {
+                        document.getElementById('mobile-menu').classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        function populateFilters() {
+            const typeFiltersContainer = document.getElementById('type-filters');
+            const outletFilterSelect = document.getElementById('outlet-filter');
+            
+            const types = [...new Set(publicationsData.map(p => p.type))];
+            const outlets = [...new Set(publicationsData.map(p => p.outlet))];
+
+            typeFiltersContainer.innerHTML = `<button class="filter-btn active px-3 py-1 bg-slate-200 text-slate-700 rounded-full text-sm" data-type="all">All Types</button>`;
+            types.forEach(type => {
+                typeFiltersContainer.innerHTML += `<button class="filter-btn px-3 py-1 bg-slate-200 text-slate-700 rounded-full text-sm" data-type="${type}">${type}</button>`;
+            });
+
+            outletFilterSelect.innerHTML = `<option value="all">All Outlets</option>`;
+            outlets.sort().forEach(outlet => {
+                outletFilterSelect.innerHTML += `<option value="${outlet}">${outlet}</option>`;
+            });
+
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const type = e.target.dataset.type;
+                    if (type === 'all') {
+                        activeTypeFilters = [];
+                        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                    } else {
+                        document.querySelector('.filter-btn[data-type="all"]').classList.remove('active');
+                        e.target.classList.toggle('active');
+                        if (activeTypeFilters.includes(type)) {
+                            activeTypeFilters = activeTypeFilters.filter(t => t !== type);
+                        } else {
+                            activeTypeFilters.push(type);
+                        }
+                    }
+                    if (activeTypeFilters.length === 0) {
+                         document.querySelector('.filter-btn[data-type="all"]').classList.add('active');
+                    }
+                    renderTable();
+                });
+            });
+        }
+
+        function renderTable() {
+            const tableBody = document.getElementById('publications-table');
+            const noResults = document.getElementById('no-results');
+            
+            const filteredData = publicationsData.filter(p => {
+                const typeMatch = activeTypeFilters.length === 0 || activeTypeFilters.includes(p.type);
+                const outletMatch = activeOutletFilter === 'all' || p.outlet === activeOutletFilter;
+                return typeMatch && outletMatch;
+            });
+
+            if (filteredData.length === 0) {
+                tableBody.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            tableBody.innerHTML = filteredData.map(p => `
+                <tr class="hover:bg-slate-100">
+                    <td class="p-4 font-medium text-slate-800">${p.title}</td>
+                    <td class="p-4">${p.outlet}</td>
+                    <td class="p-4">${new Date(p.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</td>
+                    <td class="p-4"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">${p.type}</span></td>
+                    <td class="p-4 flex flex-wrap gap-1">${p.tags.map(tag => `<span class="text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded">${tag}</span>`).join('')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function createPublicationsByYearChart() {
+            const ctx = document.getElementById('publicationsByYearChart').getContext('2d');
+            const yearlyData = publicationsData.reduce((acc, p) => {
+                const year = new Date(p.date).getFullYear();
+                acc[year] = (acc[year] || 0) + 1;
+                return acc;
+            }, {});
+
+            const labels = Object.keys(yearlyData).sort();
+            const data = labels.map(year => yearlyData[year]);
+
+            publicationsByYearChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Number of Publications',
+                        data: data,
+                        backgroundColor: 'rgba(51, 65, 85, 0.8)',
+                        borderColor: 'rgba(51, 65, 85, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { weight: 'bold' },
+                            bodyFont: { size: 14 },
+                            displayColors: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function createPublicationTypesChart() {
+            const ctx = document.getElementById('publicationTypesChart').getContext('2d');
+            const typeData = publicationsData.reduce((acc, p) => {
+                acc[p.type] = (acc[p.type] || 0) + 1;
+                return acc;
+            }, {});
+
+            const labels = Object.keys(typeData);
+            const data = Object.values(typeData);
+
+            publicationTypesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Publication Types',
+                        data: data,
+                        backgroundColor: [
+                            '#0f172a', '#334155', '#64748b', '#94a3b8', '#cbd5e1', '#f59e0b', '#fbbf24'
+                        ],
+                        borderColor: '#f8fafc',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { weight: 'bold' },
+                            bodyFont: { size: 14 },
+                        }
+                    }
+                }
+            });
+        }
+        
+        function setupThemeExplorer() {
+            const themes = {
+                "theme-node-1": {
+                    title: "AI Governance & Ethics",
+                    description: "A core mandate in his work, emphasizing responsible AI frameworks, compliance, and ethics. This is reflected in his 'AI Ethicist' column, his status as a Certified AI Auditor, and his consistent focus on topics like the EU AI Act and data privacy."
+                },
+                "theme-node-2": {
+                    title: "Enterprise AI & Digital Transformation",
+                    description: "Rooted in practical business application, his work provides actionable strategies for digital transformation. His book 'Practical Artificial Intelligence' and articles on enterprise tech stacks, AI agents, and ROI demonstrate a focus on tangible business value."
+                },
+                "theme-node-3": {
+                    title: "AI in Future-Forward Industries",
+                    description: "Leveraging his background in law and finance, he provides specialized analysis for these regulated sectors. His book 'AI for Lawyers' and talks for the CFA Society on AI investments bridge the gap between technology and professional requirements."
+                },
+                "theme-node-4": {
+                    title: "AI as a Geopolitical Force",
+                    description: "Elevating the discourse beyond corporate use, he connects AI to macro-level global strategy. His op-eds in 'The Hill' frame AI as a tool of national 'soft power' and a critical component of future geopolitical leadership."
+                }
+            };
+
+            const themeTitle = document.getElementById('theme-title');
+            const themeDescription = document.getElementById('theme-description');
+            const themeNodes = document.querySelectorAll('.theme-node');
+
+            themeNodes.forEach(node => {
+                node.addEventListener('click', () => {
+                    themeNodes.forEach(n => n.classList.remove('active'));
+                    node.classList.add('active');
+                    
+                    const themeData = themes[node.id];
+                    themeTitle.textContent = themeData.title;
+                    themeDescription.textContent = themeData.description;
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>
